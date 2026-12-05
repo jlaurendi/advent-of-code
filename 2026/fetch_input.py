@@ -3,7 +3,8 @@
 
 Usage: python3 fetch_input.py            (asks which day)
        python3 fetch_input.py DAY [YEAR]
-Uses AOC_SESSION_COOKIE if set, otherwise asks for it.
+Uses AOC_SESSION_COOKIE if set, then the cookie saved in ~/.config/aoc/session,
+otherwise asks for it once and saves it there (outside the repo, mode 600).
 """
 import getpass
 import os
@@ -15,6 +16,26 @@ from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+COOKIE_FILE = Path.home() / ".config" / "aoc" / "session"
+
+
+def get_session_cookie() -> str:
+    cookie = os.environ.get("AOC_SESSION_COOKIE")
+    if cookie:
+        return cookie.strip()
+    if COOKIE_FILE.exists():
+        cookie = COOKIE_FILE.read_text().strip()
+        if cookie:
+            return cookie
+    cookie = getpass.getpass("AOC session cookie (input hidden): ").strip()
+    if not cookie:
+        raise SystemExit("No session cookie given.")
+    COOKIE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    COOKIE_FILE.touch(mode=0o600)
+    COOKIE_FILE.chmod(0o600)
+    COOKIE_FILE.write_text(cookie + "\n")
+    print(f"Saved cookie to {COOKIE_FILE}")
+    return cookie
 
 
 def fetch_input(year: int, day: int, session_cookie: str) -> str:
@@ -34,6 +55,12 @@ def fetch_input(year: int, day: int, session_cookie: str) -> str:
         with urllib.request.urlopen(req) as resp:
             return resp.read().decode().strip()
     except urllib.error.HTTPError as e:
+        if e.code in (400, 401) and COOKIE_FILE.exists() and not os.environ.get("AOC_SESSION_COOKIE"):
+            COOKIE_FILE.unlink()
+            raise SystemExit(
+                f"Failed to fetch input: {e.code} {e.reason}. The saved cookie looks expired; "
+                "removed it, so run again to enter a new one."
+            )
         raise SystemExit(f"Failed to fetch input: {e.code} {e.reason}")
 
 
@@ -54,11 +81,7 @@ def main() -> None:
     year = int(sys.argv[2]) if len(sys.argv) > 2 else int(HERE.name)
     day = int(sys.argv[1]) if len(sys.argv) > 1 else ask_day(year)
 
-    session_cookie = os.environ.get("AOC_SESSION_COOKIE")
-    if not session_cookie:
-        session_cookie = getpass.getpass("AOC session cookie (input hidden): ").strip()
-        if not session_cookie:
-            raise SystemExit("No session cookie given.")
+    session_cookie = get_session_cookie()
 
     day_dir = HERE / f"{day:02d}"
     input_file = day_dir / "input.txt"
