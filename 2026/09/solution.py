@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 def parse(text):
-    return text.splitlines()
+    return [list(line) for line in text.splitlines()]
 
 def deduce_traces(board):
     pass
@@ -30,13 +30,11 @@ def calc_print_time(board):
 
     return total_time
 
-
 def part_one(text):
     board = parse(text)
     deduce_traces(board)
     print_time = calc_print_time(board)
     return print_time
-
 
 def part_two(text):
     data = parse(text)
