@@ -4,6 +4,54 @@ from pathlib import Path
 def parse(text):
     return [list(line) for line in text.splitlines()]
 
+CONNECTIONS = {
+    '|': {'u', 'd'},
+    '-': {'l', 'r'},
+    'F': {'r', 'd'},
+    '7': {'l', 'd'},
+    'L': {'u', 'r'},
+    'J': {'l', 'u'},
+    '#': set()
+}
+
+OPPOSITES = {
+    'u': 'd',
+    'l': 'r',
+    'r': 'l',
+    'd': 'u'
+}
+
+def get_possible(board, cell):
+    i, j = cell
+    n, m = len(board), len(board[0])
+
+    neighbors = [
+        (i-1, j, 'u'),
+        (i+1, j, 'd'),
+        (i, j-1, 'l'),
+        (i, j+1, 'r')
+    ]
+
+    possible = set(CONNECTIONS) - {'#'}
+
+    for r, c, d in neighbors:
+        if not (0 <= r < n and 0 <= c < m):
+            possible = {p for p in possible
+                        if d not in CONNECTIONS[p]}
+            continue
+
+        neighbor = board[r][c]
+
+        if neighbor == '.':
+            continue
+
+        connects = OPPOSITES[d] in CONNECTIONS[neighbor]
+
+        possible = {p for p in possible
+                    if (d in CONNECTIONS[p]) == connects}
+
+    return possible
+
 def deduce_traces(board):
     pass
 
