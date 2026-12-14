@@ -141,6 +141,69 @@ def undo(board, moves, checkpoint):
         i, j, prev = moves.pop()
         board[i][j] = prev
 
+def is_viable_circuit(board):
+    n, m = len(board), len(board[0])
+
+    directions = {
+        'u': (-1, 0),
+        'd': (1, 0),
+        'l': (0, -1),
+        'r': (0, 1)
+    }
+
+    total_traces = sum(
+        ch != '#'
+        for row in board
+        for ch in row
+    )
+
+    visited = set()
+
+    for i in range(n):
+        for j in range(m):
+            if board[i][j] in ('.', '#'):
+                continue
+
+            if (i, j) in visited:
+                continue
+
+            stack = [(i, j)]
+            component_size = 0
+            is_closed = True
+
+            while stack:
+                r, c = stack.pop()
+
+                if (r, c) in visited:
+                    continue
+
+                visited.add((r, c))
+                component_size += 1
+
+                for d in CONNECTIONS[board[r][c]]:
+                    dr, dc = directions[d]
+                    nr, nc = r + dr, c + dc
+
+                    if not (0 <= nr < n and 0 <= nc < m):
+                        return False
+
+                    neighbor = board[nr][nc]
+
+                    if neighbor == '.':
+                        is_closed = False
+                        continue
+
+                    if OPPOSITES[d] not in CONNECTIONS[neighbor]:
+                        return False
+
+                    if (nr, nc) not in visited:
+                        stack.append((nr, nc))
+
+            if is_closed and component_size != total_traces:
+                return False
+
+    return total_traces > 0
+
 def part_two(text):
     data = parse(text)
     return "incomplete"
