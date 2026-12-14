@@ -204,6 +204,60 @@ def is_viable_circuit(board):
 
     return total_traces > 0
 
+def is_valid_circuit(board):
+    n, m = len(board), len(board[0])
+
+    traces = {
+        (i, j)
+        for i in range(n)
+        for j in range(m)
+        if board[i][j] != '#'
+    }
+
+    if not traces:
+        return False
+
+    directions = {
+        'u': (-1, 0),
+        'd': (1, 0),
+        'l': (0, -1),
+        'r': (0, 1)
+    }
+
+    visited = set()
+    stack = [next(iter(traces))]
+
+    while stack:
+        i, j = stack.pop()
+
+        if (i, j) in visited:
+            continue
+
+        if board[i][j] == '.':
+            return False
+
+        visited.add((i, j))
+
+        for d in CONNECTIONS[board[i][j]]:
+            di, dj = directions[d]
+            r, c = i + di, j + dj
+
+            if not (0 <= r < n and 0 <= c < m):
+                return False
+
+            neighbor = board[r][c]
+
+            if neighbor in ('.', '#'):
+                return False
+
+            if OPPOSITES[d] not in CONNECTIONS[neighbor]:
+                return False
+
+            if (r, c) not in visited:
+                stack.append((r, c))
+
+    return visited == traces
+
 def part_two(text):
     data = parse(text)
     return "incomplete"
