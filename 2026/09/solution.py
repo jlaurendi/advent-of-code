@@ -258,6 +258,29 @@ def is_valid_circuit(board):
 
     return visited == traces
 
+from collections import deque
+
+SHAPES = "|-F7LJ"
+ALL = (1 << len(SHAPES)) - 1
+
+BITS = {
+    p: 1 << i
+    for i, p in enumerate(SHAPES)
+}
+
+EDGE = {
+    d: sum(BITS[p] for p in SHAPES if d in CONNECTIONS[p])
+    for d in OPPOSITES
+}
+
+DIRECTIONS = (
+    (-1, 0, 'u'),
+    (1, 0, 'd'),
+    (0, -1, 'l'),
+    (0, 1, 'r')
+)
+
+
 def part_two(text):
     data = parse(text)
     return "incomplete"
