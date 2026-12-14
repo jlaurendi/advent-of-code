@@ -281,6 +281,169 @@ DIRECTIONS = (
 )
 
 
+def solve_board(board):
+    cells = [
+        (r, c)
+        for r, row in enumerate(board)
+        for c, p in enumerate(row)
+        if p != '#'
+    ]
+
+    n = len(cells)
+
+    if not n:
+        return False
+
+    index = {
+        cell: i
+        for i, cell in enumerate(cells)
+    }
+
+    domains = [
+        ALL if board[r][c] == '.' else BITS[board[r][c]]
+        for r, c in cells
+    ]
+
+    # Precompute neighbors and boundary constraints.
+    neighbors = [[] for _ in cells]
+
+    for i, (r, c) in enumerate(cells):
+        for dr, dc, d in DIRECTIONS:
+            mask = EDGE[d]
+            j = index.get((r + dr, c + dc), -1)
+
+            if j == -1:
+                domains[i] &= ALL ^ mask
+            else:
+                neighbors[i].append(
+                    (j, mask, EDGE[OPPOSITES[d]])
+                )
+
+    if not all(domains):
+        return False
+
+    trail = []
+
+    def propagate(queue):
+        while queue:
+            i = queue.popleft()
+            current = domains[i]
+
+            for j, edge, reverse in neighbors[i]:
+                old = domains[j]
+
+                if not current & edge:
+                    # Connection is impossible.
+                    new = old & (ALL ^ reverse)
+
+                elif not current & (ALL ^ edge):
+                    # Connection is mandatory.
+                    new = old & reverse
+
+                else:
+                    continue
+
+                if new != old:
+                    if not new:
+                        return False
+
+                    trail.append((j, old))
+                    domains[j] = new
+                    queue.append(j)
+
+        return True
+
+    def connected():
+        # Check whether all cells can still belong
+        # to a single connected circuit.
+        seen = bytearray(n)
+        seen[0] = 1
+        reached = [0]
+
+        for i in reached:
+            current = domains[i]
+
+            for j, edge, _ in neighbors[i]:
+                if not seen[j] and current & edge:
+                    seen[j] = 1
+                    reached.append(j)
+
+        return len(reached) == n
+
+    # Initial constraint propagation.
+    if not propagate(deque(range(n))) or not connected():
+        return False
+
+    trail.clear()
+
+    undecided = [
+        i for i, domain in enumerate(domains)
+        if domain.bit_count() > 1
+    ]
+
+    def choose():
+        best = -1
+        minimum = 7
+
+        for i in undecided:
+            count = domains[i].bit_count()
+
+            if 1 < count < minimum:
+                best = i
+                minimum = count
+
+                # Two is the smallest possible
+                # unresolved candidate count.
+                if count == 2:
+                    break
+
+        return best
+
+    frames = []
+
+    while True:
+        cell = choose()
+
+        if cell == -1:
+            break
+
+        frames.append([
+            cell,
+            domains[cell],
+            len(trail)
+        ])
+
+        while frames:
+            i, options, checkpoint = frames[-1]
+
+            # Undo changes to this checkpoint.
+            while len(trail) > checkpoint:
+                j, old = trail.pop()
+                domains[j] = old
+
+            if not options:
+                frames.pop()
+                continue
+
+            # Extract the lowest set bit.
+            bit = options & -options
+            frames[-1][1] ^= bit
+
+            trail.append((i, domains[i]))
+            domains[i] = bit
+
+            if propagate(deque([i])) and connected():
+                break
+
+        else:
+            return False
+
+    # Write the solution back to the board.
+    for i, (r, c) in enumerate(cells):
+        board[r][c] = SHAPES[domains[i].bit_length() - 1]
+
+    return True
+
 def part_two(text):
     data = parse(text)
     return "incomplete"
