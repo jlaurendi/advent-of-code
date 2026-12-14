@@ -139,10 +139,28 @@ def test_calc_print_time():
     print_time = calc_print_time(board)
     assert print_time == 50104
 
+def print_board(board):
+    for row in board:
+        s = ""
+        for col in row:
+            s += col
+        print(s)
+
+
+def test_deduce_traces():
+    text = (Path(__file__).parent / "input-test-traces.txt").read_text()
+    board = parse(text)
+
+    deduce_traces(board)
+
+    print_time = calc_print_time(board)
+    assert print_time == 1853455
+    print("test_deduce_traces passes")
+
 
 if __name__ == "__main__":
-    test_calc_print_time()
-
-    # text = (Path(__file__).parent / "input.txt").read_text()
-    # print(f"Part one: {part_one(text)}")
-    # print(f"Part two: {part_two(text)}")
+    # test_calc_print_time()
+    # test_deduce_traces()
+    text = (Path(__file__).parent / "input.txt").read_text()
+    print(f"Part one: {part_one(text)}")
+    print(f"Part two: {part_two(text)}")
