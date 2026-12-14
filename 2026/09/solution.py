@@ -52,8 +52,53 @@ def get_possible(board, cell):
 
     return possible
 
-def deduce_traces(board):
+class ContradictionError(Exception):
     pass
+
+def deduce_cell(board, cell, moves=None):
+    i, j = cell
+    is_test_cell = i == 3 and j == 4
+
+    if board[i][j] != '.':
+        return False
+
+    possible = get_possible(board, cell)
+
+    if not possible:
+        raise ContradictionError(cell)
+
+    if is_test_cell:
+        print(possible)
+        print('exit is test cell')
+
+    if len(possible) == 1:
+        if moves is not None:
+            moves.append((i, j, board[i][j]))
+
+        board[i][j] = possible.pop()
+        return True
+
+    return False
+
+
+
+def deduce_traces(board, moves=None, unsolved_cells=None):
+    updated = True
+
+    while updated:
+        updated = False
+
+        if unsolved_cells:
+            for cell in unsolved_cells:
+                if deduce_cell(board, cell, moves):
+                    updated = True
+        else:
+            for i in range(len(board)):
+                for j in range(len(board[0])):
+                    if deduce_cell(board, (i, j), moves):
+                        updated = True
+
+
 
 def calc_print_time(board):
     base_times = {
