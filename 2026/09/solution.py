@@ -445,8 +445,13 @@ def solve_board(board):
     return True
 
 def part_two(text):
-    data = parse(text)
-    return "incomplete"
+    board = parse(text)
+    deduce_traces(board)
+
+    solve_board(board)
+
+    print_time = calc_print_time(board)
+    return print_time
 
 def test_calc_print_time():
     text = (Path(__file__).parent / "input-test.txt").read_text()
