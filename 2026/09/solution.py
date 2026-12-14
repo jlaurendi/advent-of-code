@@ -129,6 +129,18 @@ def part_one(text):
     print_time = calc_print_time(board)
     return print_time
 
+def make_frame(board, cell, moves):
+    return {
+        'cell': cell,
+        'candidates': list(get_possible(board, cell)),
+        'checkpoint': len(moves)
+    }
+
+def undo(board, moves, checkpoint):
+    while len(moves) > checkpoint:
+        i, j, prev = moves.pop()
+        board[i][j] = prev
+
 def part_two(text):
     data = parse(text)
     return "incomplete"
