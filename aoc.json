@@ -950,6 +950,27 @@
           "path": "2026/08"
         },
         {
+          "day": 9,
+          "langs": [
+            "python"
+          ],
+          "path": "2026/09"
+        },
+        {
+          "day": 10,
+          "langs": [
+            "python"
+          ],
+          "path": "2026/10"
+        },
+        {
+          "day": 11,
+          "langs": [
+            "python"
+          ],
+          "path": "2026/11"
+        },
+        {
           "day": 12,
           "langs": [
             "python"
