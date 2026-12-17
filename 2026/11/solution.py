@@ -91,13 +91,50 @@ def merge_intervals(intervals):
 
     return merged
 
+def compute_number_ways(instructions, target):
+    intervals = [(target, target)]
+
+    for inst in reversed(instructions):
+        val = inst["val"]
+        add = inst["op"] == "+"
+        cond = inst["condition"]
+        new_intervals = []
+
+        for lo, hi in intervals:
+            if add:
+                a, b = lo - val, hi - val
+            else:
+                a, b = val - hi, val - lo
+
+            if not cond:
+                new_intervals.append((a, b))
+                continue
+
+            c = cond["val"]
+
+            if cond["op"] == ">":
+                new_intervals.append((max(a, c+1), b))
+                new_intervals.append((lo, min(hi, c)))
+
+            else:
+                new_intervals.append((a, min(b, c-1)))
+                new_intervals.append((max(lo, c), hi))
+
+        intervals = merge_intervals(new_intervals)
+
+    return sum(hi - lo + 1 for lo, hi in intervals)
 
 def part_two(text):
-    data = parse(text)
-    return "incomplete"
+    instructions = parse(text)
+    num_ways = compute_number_ways(instructions, 2026)
+
+    # print(compute_acc(14236, instructions))
+    return num_ways
 
 
 if __name__ == "__main__":
     text = (Path(__file__).parent / "input.txt").read_text()
+    # text = (Path(__file__).parent / "input-test.txt").read_text()
+
     print(f"Part one: {part_one(text)}")
     print(f"Part two: {part_two(text)}")
