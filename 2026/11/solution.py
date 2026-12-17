@@ -74,6 +74,23 @@ def check_conditional(target, instruction):
     conditional_met = (cond_op == '>' and target > cond_val) or (cond_op == '<' and target < cond_val)
     return conditional_met
 
+def merge_intervals(intervals):
+    merged = []
+
+    for lo, hi in sorted(intervals):
+        if lo > hi:
+            continue
+
+        if merged and lo <= merged[-1][1] + 1:
+            merged[-1] = (
+                merged[-1][0],
+                max(merged[-1][1], hi)
+            )
+        else:
+            merged.append((lo, hi))
+
+    return merged
+
 
 def part_two(text):
     data = parse(text)
