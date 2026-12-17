@@ -1,3 +1,5 @@
+from collections import deque
+import math
 from pathlib import Path
 
 
@@ -30,10 +32,44 @@ def get_positions(grid):
 
     return robot_positions, shelter_positions
 
+def find_min_moves_sync(grid, robot_positions, shelter_positions):
+    n, m = len(grid), len(grid[0])
+    neighbors = [(-1,0), (1,0), (0,1), (0,-1)]
+    total_path_len = 0
+    for robot in robot_positions:
+        q = deque([(robot, 0)])
+        visited = set()
+        found = False
+        while q:
+            ((r, c), path_len) = q.popleft()
+
+            for dr, dc in neighbors:
+                new_r, new_c = r+dr, c+dc
+                if 0 <= new_r < n and 0 <= new_c < m:
+                    if grid[new_r][new_c] == '.' and (new_r, new_c) not in visited:
+                        q.append(((new_r, new_c), path_len+1))
+                        visited.add((new_r, new_c))
+                    elif grid[new_r][new_c] == 'S':
+                        grid[new_r][new_c] = '#'
+                        found = True
+                        path_len += 1
+                        break
+            if found:
+                total_path_len += path_len
+                break
+
+    return total_path_len
+
+
 
 def part_one(text):
-    data = parse(text)
-    return "incomplete"
+    grids = parse(text)
+    min_moves = []
+    for grid in grids:
+        robot_positions, shelter_positions = get_positions(grid)
+        min_move = find_min_moves_sync(grid, robot_positions, shelter_positions)
+        min_moves.append(min_move)
+    return math.prod(min_moves)
 
 
 def part_two(text):
