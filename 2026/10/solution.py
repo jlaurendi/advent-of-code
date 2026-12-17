@@ -2,7 +2,21 @@ from pathlib import Path
 
 
 def parse(text):
-    return text.splitlines()
+    lines = text.splitlines()
+    grids = []
+    grid = []
+    for line in lines:
+        line = line.strip()
+        if line:
+            grid.append(list(line))
+        else:
+            grids.append(grid)
+            grid = []
+
+    if grid:
+        grids.append(grid)
+
+    return grids
 
 
 def part_one(text):
