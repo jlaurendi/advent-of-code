@@ -80,6 +80,26 @@ def find_next_moves(grid, state):
 
     return next_moves
 
+def get_shelter_distances(grid, shelter_positions):
+    n, m = len(grid), len(grid[0])
+    neighbors = [(-1,0), (1,0), (0,1), (0,-1)]
+
+    q = deque(shelter_positions)
+    distances = {pos: 0 for pos in shelter_positions}
+
+    while q:
+        r, c = q.popleft()
+
+        for dr, dc in neighbors:
+            nr, nc = r+dr, c+dc
+
+            if 0 <= nr < n and 0 <= nc < m and grid[nr][nc] != '#' and (nr, nc) not in distances:
+                distances[(nr,nc)] = distances[(r,c)] + 1
+                q.append((nr, nc))
+
+    return distances
+
+
 
 
 def part_one(text):
