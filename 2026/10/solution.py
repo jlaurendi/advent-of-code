@@ -18,6 +18,18 @@ def parse(text):
 
     return grids
 
+def get_positions(grid):
+    robot_positions, shelter_positions = [], []
+
+    for i in range(len(grid)):
+        for j in range(len(grid[0])):
+            if grid[i][j] == '@':
+                robot_positions.append((i,j))
+            elif grid[i][j] == 'S':
+                shelter_positions.append((i,j))
+
+    return robot_positions, shelter_positions
+
 
 def part_one(text):
     data = parse(text)
