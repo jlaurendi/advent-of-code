@@ -2,7 +2,35 @@ from pathlib import Path
 
 
 def parse(text):
-    return text.splitlines()
+    lines = text.splitlines()
+    instructions = []
+    for line in lines:
+        condition = None
+        right = line.split(' = ')[1] # discard the beginning acc =
+        parts = right.split(' if ')
+        if len(parts) > 1:
+            condition = parts[1]
+            condition_op = parts[1].split('acc ')[1][0]
+            condition_val = int(parts[1].split('acc ')[1][2:])
+            condition = {
+                'op': condition_op,
+                'val': condition_val
+            }
+
+        op = '+' if '+' in parts[0] else '-'
+        if op == '+':
+            val = int(parts[0].split(' + ')[1])
+        else:
+            val = int(parts[0].split(' - ')[0])
+
+        instruction = {
+            'condition': condition,
+            'inst': parts[0],
+            'val': val,
+            'op': op
+        }
+        instructions.append(instruction)
+    return instructions
 
 
 def part_one(text):
