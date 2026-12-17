@@ -1,4 +1,5 @@
 from collections import deque
+from heapq import heappop, heappush
 import math
 from pathlib import Path
 
@@ -100,6 +101,60 @@ def get_shelter_distances(grid, shelter_positions):
     return distances
 
 
+def find_min_moves_parallel(grid, robot_positions, shelter_positions):
+    initial_state = tuple(sorted(robot_positions))
+    shelters = set(shelter_positions)
+    visited = {initial_state}
+
+    neighbors = [(-1,0), (1,0), (0,1), (0,-1)]
+    n, m = len(grid), len(grid[0])
+
+    transitions = [{} for _ in neighbors]
+    for r in range(n):
+        for c in range(m):
+
+            for i, (dr, dc) in enumerate(neighbors):
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < n and 0 <= nc < m and grid[nr][nc] != '#':
+                    transitions[i][(r,c)] = (nr, nc)
+                else:
+                    transitions[i][(r,c)] = (r, c)
+
+
+    def heuristic(state):
+        return max(
+            (distances.get(pos, math.inf) for pos in state),
+            default=0
+        )
+
+    distances = get_shelter_distances(grid, shelter_positions)
+    # q = deque([(initial_state, 0)])
+    q = [(heuristic(initial_state), 0, initial_state)]
+    best_cost = {initial_state: 0}
+
+    while q:
+        _, num_moves, curr_state = heappop(q)
+
+        if num_moves > best_cost[curr_state]:
+            continue
+
+        if all(pos in shelters for pos in curr_state):
+            return num_moves
+
+        for transition in transitions:
+            next_state = tuple(sorted(transition[pos] for pos in curr_state))
+
+            new_cost = num_moves + 1
+
+            if new_cost < best_cost.get(next_state, math.inf):
+                best_cost[next_state] = new_cost
+
+                priority = new_cost + heuristic(next_state)
+
+                heappush(q, (priority, new_cost, next_state))
+
+    raise ValueError("No solution found")
+
 
 
 def part_one(text):
@@ -113,11 +168,16 @@ def part_one(text):
 
 
 def part_two(text):
-    data = parse(text)
-    return "incomplete"
-
+    grids = parse(text)
+    min_moves = []
+    for grid in grids:
+        robot_positions, shelter_positions = get_positions(grid)
+        min_move = find_min_moves_parallel(grid, robot_positions, shelter_positions)
+        min_moves.append(min_move)
+    return math.prod(min_moves)
 
 if __name__ == "__main__":
     text = (Path(__file__).parent / "input.txt").read_text()
+    # text = (Path(__file__).parent / "input-test.txt").read_text()
     print(f"Part one: {part_one(text)}")
     print(f"Part two: {part_two(text)}")
