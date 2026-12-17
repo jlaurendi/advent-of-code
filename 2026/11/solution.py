@@ -32,10 +32,32 @@ def parse(text):
         instructions.append(instruction)
     return instructions
 
+def compute_acc(acc, instructions):
+    for instruction in instructions:
+
+        conditional_met = False
+        if instruction['condition']:
+            cond_op = instruction['condition']['op']
+            cond_val = instruction['condition']['val']
+            if (cond_op == '>' and acc > cond_val) or (cond_op == '<' and acc < cond_val):
+                conditional_met = True
+        else:
+            conditional_met = True
+
+
+        if instruction['op'] == '+':
+            if conditional_met:
+                acc += instruction['val']
+        else:
+            if conditional_met:
+                acc = instruction['val'] - acc
+
+    return acc
 
 def part_one(text):
-    data = parse(text)
-    return "incomplete"
+    instructions = parse(text)
+    acc = 2026
+    return compute_acc(acc, instructions)
 
 
 def part_two(text):
