@@ -60,6 +60,26 @@ def find_min_moves_sync(grid, robot_positions, shelter_positions):
 
     return total_path_len
 
+def find_next_moves(grid, state):
+    n, m = len(grid), len(grid[0])
+    neighbors = [(-1,0), (1,0), (0,1), (0,-1)]
+
+    next_moves = []
+
+    for dr, dc in neighbors:
+        next_state = []
+
+        for r, c in state:
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < n and 0 <= nc < m and grid[nr][nc] != '#':
+                next_state.append((nr, nc))
+            else:
+                next_state.append((r, c))
+
+        yield tuple(sorted(next_state))
+
+    return next_moves
+
 
 
 def part_one(text):
