@@ -59,6 +59,21 @@ def part_one(text):
     acc = 2026
     return compute_acc(acc, instructions)
 
+def compute_instruction_rev(curr_val, instruction):
+    if instruction['op'] == '+':
+        return curr_val - instruction['val']
+    else:
+        return instruction['val'] - curr_val
+
+def check_conditional(target, instruction):
+    if not instruction['condition']:
+        return False
+
+    cond_op = instruction['condition']['op']
+    cond_val = instruction['condition']['val']
+    conditional_met = (cond_op == '>' and target > cond_val) or (cond_op == '<' and target < cond_val)
+    return conditional_met
+
 
 def part_two(text):
     data = parse(text)
